@@ -1,0 +1,318 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Driver Dashboard</h2>
+
+<h3>Welcome, {{ session.get('user_name') }}!</h3>
+
+<p>You are logged in as a driver.</p>
+
+<hr>
+
+<h3>Vehicle Information</h3>
+
+{% if cab %}
+
+<p><strong>Vehicle Category:</strong> {{ cab["category"] }}</p>
+
+<p><strong>Rate per km:</strong> ₹{{ cab["rate_per_km"] }}</p>
+
+<p><strong>Vehicle Number:</strong> {{ cab["vehicle_number"] or "Not available" }}</p>
+
+{% if cab["latitude"] is not none and cab["longitude"] is not none %}
+
+<p><strong>GPS Latitude:</strong> {{ cab["latitude"] }}</p>
+<p><strong>GPS Longitude:</strong> {{ cab["longitude"] }}</p>
+
+{% else %}
+
+<p><strong>GPS Location:</strong> Not shared</p>
+
+{% endif %}
+
+<p>
+    <strong>Availability:</strong>
+
+    {% if cab["available"] == 1 %}
+        <span style="color: green;">Available</span>
+    {% else %}
+        <span style="color: red;">Not available</span>
+    {% endif %}
+</p>
+
+<hr>
+
+<h3>GPS Location</h3>
+
+<p>Share your current GPS location with the system.</p>
+
+<form id="gpsForm"
+      method="POST"
+      action="{{ url_for('driver.update_location') }}">
+
+    <input type="hidden" name="latitude" id="latitude">
+    <input type="hidden" name="longitude" id="longitude">
+
+    <button type="button" onclick="shareGPS()">
+        Share My GPS Location & Go Available
+    </button>
+
+</form>
+
+<p id="gpsMessage"></p>
+
+<hr>
+
+<h3>Continuous Live GPS Tracking</h3>
+
+<p>
+    Start tracking to automatically send your GPS coordinates
+    to the server while you are moving.
+</p>
+
+<button type="button" id="startTracking" onclick="startLiveTracking()">
+    Start Live GPS Tracking
+</button>
+
+<button type="button" id="stopTracking" onclick="stopLiveTracking()" disabled>
+    Stop Live GPS Tracking
+</button>
+
+<p id="trackingMessage">Live tracking is stopped.</p>
+
+<p id="lastLocation"></p>
+
+<hr>
+
+<h3>Cab Availability</h3>
+
+{% if cab["available"] == 1 %}
+
+<form method="POST"
+      action="{{ url_for('driver.toggle_availability') }}">
+
+    <input type="hidden" name="available" value="0">
+
+    <button type="submit">Go Unavailable</button>
+
+</form>
+
+{% else %}
+
+<p>Share your GPS location first to become available.</p>
+
+{% endif %}
+
+{% else %}
+
+<p>No cab has been registered to your account.</p>
+
+{% endif %}
+
+<hr>
+
+<h3>Driver Activities</h3>
+
+<p>
+    <a href="{{ url_for('driver.driver_rides') }}">
+        View My Ride Bookings
+    </a>
+</p>
+
+<p>
+    <a href="{{ url_for('auth.profile') }}">
+        View / Edit Profile
+    </a>
+</p>
+
+<p>
+    <a href="{{ url_for('auth.logout') }}">
+        Logout
+    </a>
+</p>
+
+
+<script>
+
+// --------------------------------
+// MANUAL GPS LOCATION
+// --------------------------------
+
+function shareGPS() {
+
+    const message = document.getElementById("gpsMessage");
+
+    if (!navigator.geolocation) {
+        message.innerText = "Your browser does not support GPS.";
+        return;
+    }
+
+    message.innerText = "Getting GPS location...";
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(position) {
+
+            document.getElementById("latitude").value =
+                position.coords.latitude;
+
+            document.getElementById("longitude").value =
+                position.coords.longitude;
+
+            message.innerText = "Location received. Saving...";
+
+            document.getElementById("gpsForm").submit();
+
+        },
+
+        function(error) {
+
+            message.innerText =
+                error.code === error.PERMISSION_DENIED
+                ? "Location permission denied."
+                : "Unable to get GPS location.";
+
+        },
+
+        {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+        }
+
+    );
+
+}
+
+
+// --------------------------------
+// CONTINUOUS LIVE GPS TRACKING
+// --------------------------------
+
+let watchId = null;
+
+function startLiveTracking() {
+
+    const message = document.getElementById("trackingMessage");
+
+    if (!navigator.geolocation) {
+        message.innerText = "Your browser does not support GPS.";
+        return;
+    }
+
+    if (watchId !== null) {
+        return;
+    }
+
+    message.innerText = "Waiting for GPS location...";
+
+    document.getElementById("startTracking").disabled = true;
+
+    watchId = navigator.geolocation.watchPosition(
+
+        async function(position) {
+
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+
+            document.getElementById("lastLocation").innerText =
+                "Latitude: " + latitude.toFixed(6) +
+                " | Longitude: " + longitude.toFixed(6);
+
+            try {
+
+                const response = await fetch(
+                    "{{ url_for('driver.update_live_location') }}",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            latitude: latitude,
+                            longitude: longitude
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || "GPS update failed.");
+                }
+
+                message.innerText =
+                    "Live GPS tracking active. Last update: " +
+                    new Date().toLocaleTimeString();
+
+            } catch (error) {
+
+                message.innerText =
+                    "GPS update error: " + error.message;
+
+            }
+
+        },
+
+        function(error) {
+
+            if (error.code === error.PERMISSION_DENIED) {
+                message.innerText = "GPS permission denied.";
+            } else if (error.code === error.POSITION_UNAVAILABLE) {
+                message.innerText = "GPS position unavailable.";
+            } else if (error.code === error.TIMEOUT) {
+                message.innerText = "GPS request timed out.";
+            } else {
+                message.innerText = "Unable to track GPS.";
+            }
+
+            stopLiveTracking();
+
+        },
+
+        {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 5000
+        }
+
+    );
+
+    document.getElementById("stopTracking").disabled = false;
+
+}
+
+
+// --------------------------------
+// STOP LIVE GPS TRACKING
+// --------------------------------
+
+function stopLiveTracking() {
+
+    if (watchId !== null) {
+
+        navigator.geolocation.clearWatch(watchId);
+
+        watchId = null;
+    }
+
+    document.getElementById("startTracking").disabled = false;
+
+    document.getElementById("stopTracking").disabled = true;
+
+    document.getElementById("trackingMessage").innerText =
+        "Live GPS tracking stopped.";
+
+}
+
+
+// Stop tracking when the page is closed or left.
+window.addEventListener("pagehide", stopLiveTracking);
+
+</script>
+
+{% endblock %}

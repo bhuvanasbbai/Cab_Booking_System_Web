@@ -1,0 +1,11 @@
+
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+instance/*.db
+backups/
+.venv/
+venv/
+static/models_backup/
+static/services_backup/

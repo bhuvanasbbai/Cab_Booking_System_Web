@@ -1,0 +1,58 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Passenger Dashboard</h2>
+
+<p>Welcome, {{ session.get('user_name') }}!</p>
+
+<p>You are logged in as a passenger.</p>
+
+<hr>
+
+<h3>My Account</h3>
+
+<p>
+    <a href="{{ url_for('auth.profile') }}">
+        View / Edit Profile
+    </a>
+</p>
+
+<hr>
+
+<h3>Cab Services</h3>
+
+<p>
+    <a href="{{ url_for('cab.find_cabs') }}">
+        Find and Search Cabs
+    </a>
+</p>
+
+<p>
+    <a href="{{ url_for('cab.my_bookings') }}">
+        View Booking History
+    </a>
+</p>
+
+<hr>
+
+<h3>Payments</h3>
+
+<p>
+    <a href="{{ url_for('payment.payment_history') }}">
+        View Payment History
+    </a>
+</p>
+
+<hr>
+
+<p>
+    <a href="{{ url_for('auth.logout') }}">
+        Logout
+    </a>
+</p>
+
+{% endblock %}
+
+

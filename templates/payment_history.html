@@ -1,0 +1,106 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>My Payment History</h2>
+
+{% if payments %}
+
+    {% for payment in payments %}
+
+    <div class="booking-card">
+
+        <h3>Payment ID: {{ payment.id }}</h3>
+
+        <p>
+            <strong>Booking ID:</strong>
+            {{ payment.booking_id }}
+        </p>
+
+        <p>
+            <strong>Pickup:</strong>
+            {{ payment.pickup_location }}
+        </p>
+
+        <p>
+            <strong>Destination:</strong>
+            {{ payment.drop_location }}
+        </p>
+
+        <p>
+            <strong>Distance:</strong>
+            {{ payment.distance_km }} km
+        </p>
+
+        <p>
+            <strong>Amount:</strong>
+            ₹{{ payment.amount }}
+        </p>
+
+        <p>
+            <strong>Payment Method:</strong>
+            {{ payment.payment_method }}
+        </p>
+
+        <p>
+            <strong>Transaction ID:</strong>
+            {{ payment.transaction_id or "Not Available" }}
+        </p>
+
+        <p>
+            <strong>Payment Date:</strong>
+            {{ payment.created_at }}
+        </p>
+
+        <p>
+            <strong>Payment Status:</strong>
+
+            {% if payment.status == "Success" %}
+                <span style="color: green;">
+                    {{ payment.status }}
+                </span>
+
+            {% elif payment.status == "Failed" %}
+                <span style="color: red;">
+                    {{ payment.status }}
+                </span>
+
+            {% else %}
+                <span style="color: orange;">
+                    {{ payment.status }}
+                </span>
+            {% endif %}
+
+        </p>
+
+        {% if payment.status == "Success" %}
+
+            <a href="{{ url_for(
+                'payment.payment_receipt',
+                booking_id=payment.booking_id
+            ) }}">
+                View Receipt
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    <hr>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>No payment records found.</p>
+
+{% endif %}
+
+<br>
+
+<a href="{{ url_for('cab.my_bookings') }}">
+    Back to My Bookings
+</a>
+
+{% endblock %}

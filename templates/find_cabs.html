@@ -1,0 +1,56 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Find Available Cabs</h2>
+
+<form method="POST" id="cabSearchForm">
+
+    <h3>Pickup Location</h3>
+
+    <input
+        type="text"
+        name="pickup_location"
+        id="pickup_location"
+        placeholder="Pickup location"
+        required
+    >
+
+    <input type="hidden" name="pickup_latitude" id="pickup_latitude">
+    <input type="hidden" name="pickup_longitude" id="pickup_longitude">
+
+    <button type="button" onclick="getPickupLocation()">
+        Use My Current Location
+    </button>
+
+    <p id="pickupStatus"></p>
+
+    <h3>Destination</h3>
+
+    <input
+        type="text"
+        id="drop_address"
+        placeholder="Enter destination address"
+        required
+    >
+
+    <input type="hidden" name="drop_location" id="drop_location">
+    <input type="hidden" name="drop_latitude" id="drop_latitude">
+    <input type="hidden" name="drop_longitude" id="drop_longitude">
+
+    <button type="button" onclick="getDropLocation()">
+        Find Destination
+    </button>
+
+    <p id="dropStatus"></p>
+
+    <button type="submit">
+        Search Cabs
+    </button>
+
+</form>
+
+<script src="{{ url_for('static', filename='js/location.js') }}"></script>
+
+{% endblock %}

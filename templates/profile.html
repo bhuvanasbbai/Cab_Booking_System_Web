@@ -1,0 +1,84 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>My Profile</h2>
+
+<form method="POST">
+
+    <label>Name:</label><br>
+    <input
+        type="text"
+        name="name"
+        value="{{ user['name'] }}"
+        required
+    >
+    <br><br>
+
+    <label>Email:</label><br>
+    <input
+        type="email"
+        value="{{ user['email'] }}"
+        readonly
+    >
+    <br><br>
+
+    <label>Phone:</label><br>
+    <input
+        type="tel"
+        name="phone"
+        value="{{ user['phone'] }}"
+        maxlength="10"
+        pattern="[0-9]{10}"
+        required
+    >
+    <br><br>
+
+    {% if user['role'] == 'driver' %}
+
+        <h3>Vehicle Details</h3>
+
+        <label>Vehicle Number:</label><br>
+        <input
+            type="text"
+            name="vehicle_number"
+            value="{{ user['vehicle_number'] or '' }}"
+            required
+        >
+        <br><br>
+
+        <label>Vehicle Category:</label><br>
+
+        <select name="vehicle_category" required>
+
+            <option value="Mini"
+                {% if user['vehicle_category'] == 'Mini' %}selected{% endif %}>
+                Mini
+            </option>
+
+            <option value="Sedan"
+                {% if user['vehicle_category'] == 'Sedan' %}selected{% endif %}>
+                Sedan
+            </option>
+
+            <option value="SUV"
+                {% if user['vehicle_category'] == 'SUV' %}selected{% endif %}>
+                SUV
+            </option>
+
+        </select>
+
+        <br><br>
+
+    {% endif %}
+
+    <button type="submit">Update Profile</button>
+
+</form>
+
+<br>
+
+<a href="{{ url_for('auth.dashboard') }}">Back to Dashboard</a>
+
+{% endblock %}

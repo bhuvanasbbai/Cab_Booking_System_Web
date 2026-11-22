@@ -1,0 +1,81 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Available Cabs</h2>
+
+<p><strong>Pickup:</strong> {{ pickup_location }}</p>
+<p><strong>Destination:</strong> {{ drop_location }}</p>
+<p><strong>Trip Distance:</strong> {{ trip_distance }} km</p>
+
+{% if results %}
+
+    {% for item in results %}
+
+        <div style="border: 1px solid #ccc; padding: 15px; margin: 15px 0;">
+
+            <h3>{{ item.category }} Cab</h3>
+
+            <p>
+                <strong>Vehicle Registration Number:</strong>
+                {{ item.vehicle_number or "Not provided" }}
+            </p>
+
+            <p>
+                Distance from pickup:
+                {{ item.distance_to_pickup }} km
+            </p>
+
+            <p>
+                Rate:
+                ₹{{ item.rate_per_km }} per km
+            </p>
+
+            <p>
+                Estimated Fare:
+                ₹{{ item.estimated_fare }}
+            </p>
+
+            <form action="{{ url_for('cab.book_cab') }}" method="POST">
+
+                <input type="hidden" name="cab_id" value="{{ item.id }}">
+
+                <input type="hidden" name="pickup_location"
+                       value="{{ pickup_location }}">
+
+                <input type="hidden" name="drop_location"
+                       value="{{ drop_location }}">
+
+                <input type="hidden" name="trip_distance"
+                       value="{{ trip_distance }}">
+
+                <input type="hidden" name="pickup_latitude"
+                       value="{{ pickup_latitude }}">
+
+                <input type="hidden" name="pickup_longitude"
+                       value="{{ pickup_longitude }}">
+
+                <input type="hidden" name="drop_latitude"
+                       value="{{ drop_latitude }}">
+
+                <input type="hidden" name="drop_longitude"
+                       value="{{ drop_longitude }}">
+
+                <button type="submit">Book This Cab</button>
+
+            </form>
+
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>No available cabs found.</p>
+
+{% endif %}
+
+<a href="{{ url_for('cab.find_cabs') }}">Search Again</a>
+
+{% endblock %}

@@ -1,0 +1,173 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Live Cab Tracking</h2>
+
+<h3>Booking ID: {{ booking.id }}</h3>
+
+<p>
+    <strong>Pickup:</strong>
+    {{ booking.pickup_location }}
+</p>
+
+<p>
+    <strong>Destination:</strong>
+    {{ booking.drop_location }}
+</p>
+
+<hr>
+
+<h3>Driver's Current Location</h3>
+
+<p id="trackingStatus">
+    Waiting for driver GPS location...
+</p>
+
+<p>
+    <strong>Latitude:</strong>
+    <span id="latitude">Not available</span>
+</p>
+
+<p>
+    <strong>Longitude:</strong>
+    <span id="longitude">Not available</span>
+</p>
+
+<p>
+    <strong>Distance to Pickup:</strong>
+    <span id="distance">Not available</span>
+</p>
+
+<p>
+    <strong>Estimated Arrival Time:</strong>
+    <span id="eta">Not available</span>
+</p>
+
+<p>
+    <strong>Last GPS Update:</strong>
+    <span id="lastUpdate">Not available</span>
+</p>
+
+<hr>
+
+<p>
+    <a href="{{ url_for('cab.my_bookings') }}">
+        Back to My Bookings
+    </a>
+</p>
+
+<script>
+
+const bookingId = {{ booking.id | tojson }};
+
+let trackingTimer = null;
+
+
+// --------------------------------
+// GET DRIVER LOCATION
+// --------------------------------
+
+async function getDriverLocation() {
+
+    const status = document.getElementById("trackingStatus");
+
+    try {
+
+        const response = await fetch(
+            `/api/booking-location/${bookingId}`,
+            {
+                method: "GET",
+                cache: "no-store"
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+
+            status.innerText =
+                result.message || "Waiting for driver GPS location.";
+
+            if (response.status === 400) {
+                stopTracking();
+            }
+
+            return;
+        }
+
+        document.getElementById("latitude").innerText =
+            Number(result.latitude).toFixed(6);
+
+        document.getElementById("longitude").innerText =
+            Number(result.longitude).toFixed(6);
+
+        document.getElementById("distance").innerText =
+            result.distance_to_pickup + " km";
+
+        document.getElementById("eta").innerText =
+            result.eta_minutes + " minutes (approx.)";
+
+        document.getElementById("lastUpdate").innerText =
+            result.recorded_at;
+
+        status.innerText =
+            "Driver location updated successfully.";
+
+    }
+
+    catch (error) {
+
+        status.innerText =
+            "Unable to retrieve driver location. Retrying...";
+
+    }
+
+}
+
+
+// --------------------------------
+// START PASSENGER LIVE UPDATES
+// --------------------------------
+
+function startTracking() {
+
+    getDriverLocation();
+
+    // Refresh passenger location display every 5 seconds.
+    trackingTimer = setInterval(
+        getDriverLocation,
+        5000
+    );
+
+}
+
+
+// --------------------------------
+// STOP TRACKING
+// --------------------------------
+
+function stopTracking() {
+
+    if (trackingTimer !== null) {
+
+        clearInterval(trackingTimer);
+
+        trackingTimer = null;
+
+    }
+
+}
+
+
+// Start tracking automatically.
+startTracking();
+
+
+// Stop polling when passenger leaves the page.
+window.addEventListener("pagehide", stopTracking);
+
+</script>
+
+{% endblock %}

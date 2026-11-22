@@ -1,0 +1,19 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Welcome to Cab Booking System</h2>
+
+<p>Book your ride easily and conveniently.</p>
+
+<h3>Get Started</h3>
+
+<a href="{{ url_for('auth.register') }}">Create Account</a>
+
+<br><br>
+
+<a href="{{ url_for('auth.login') }}">Login to Account</a>
+
+{% endblock %}
+

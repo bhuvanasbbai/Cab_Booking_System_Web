@@ -1,0 +1,104 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Payment Receipt</h2>
+
+<div class="booking-card">
+
+    <h3>Booking Information</h3>
+
+    <p>
+        <strong>Booking ID:</strong>
+        {{ booking.id }}
+    </p>
+
+    <p>
+        <strong>Pickup:</strong>
+        {{ booking.pickup_location }}
+    </p>
+
+    <p>
+        <strong>Destination:</strong>
+        {{ booking.drop_location }}
+    </p>
+
+    <p>
+        <strong>Distance:</strong>
+        {{ booking.distance_km }} km
+    </p>
+
+    <p>
+        <strong>Fare:</strong>
+        ₹{{ booking.fare }}
+    </p>
+
+    <hr>
+
+    <h3>Payment Information</h3>
+
+    {% if payment %}
+
+        <p>
+            <strong>Payment ID:</strong>
+            {{ payment.id }}
+        </p>
+
+        <p>
+            <strong>Payment Method:</strong>
+            {{ payment.payment_method }}
+        </p>
+
+        <p>
+            <strong>Transaction ID:</strong>
+            {{ payment.transaction_id or "Not generated" }}
+        </p>
+
+        <p>
+            <strong>Payment Status:</strong>
+            {{ payment.status }}
+        </p>
+
+        <p>
+            <strong>Amount:</strong>
+            ₹{{ payment.amount }}
+        </p>
+
+    {% else %}
+
+        <p>No payment record found.</p>
+
+    {% endif %}
+
+</div>
+
+{% if payment and payment.status == "Success" %}
+
+    <h3>Payment Successful!</h3>
+
+{% elif payment and payment.status == "Failed" %}
+
+    <h3>Payment Failed</h3>
+
+    <a href="{{ url_for('payment.pay_for_booking', booking_id=booking.id) }}">
+        Try Again
+    </a>
+
+{% else %}
+
+    <h3>Payment Pending</h3>
+
+    <a href="{{ url_for('payment.pay_for_booking', booking_id=booking.id) }}">
+        Continue Payment
+    </a>
+
+{% endif %}
+
+<br><br>
+
+<a href="{{ url_for('cab.my_bookings') }}">
+    View My Bookings
+</a>
+
+{% endblock %}

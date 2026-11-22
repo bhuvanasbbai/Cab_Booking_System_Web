@@ -1,0 +1,103 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Payment Page</h2>
+
+<div class="booking-card">
+
+    <h3>Booking Details</h3>
+
+    <p>
+        <strong>Booking ID:</strong>
+        {{ booking.id }}
+    </p>
+
+    <p>
+        <strong>Pickup Location:</strong>
+        {{ booking.pickup_location }}
+    </p>
+
+    <p>
+        <strong>Drop Location:</strong>
+        {{ booking.drop_location }}
+    </p>
+
+    <p>
+        <strong>Distance:</strong>
+        {{ booking.distance_km }} km
+    </p>
+
+    <p>
+        <strong>Total Fare:</strong>
+        ₹{{ booking.fare }}
+    </p>
+
+    <p>
+        <strong>Payment Status:</strong>
+        {{ booking.payment_status }}
+    </p>
+
+</div>
+
+<hr>
+
+<h3>Select Payment Method</h3>
+
+<form method="POST">
+
+    <label for="payment_method">
+        Payment Method:
+    </label>
+
+    <select name="payment_method" id="payment_method" required>
+
+        <option value="">-- Select Payment Method --</option>
+
+        <option value="UPI">UPI</option>
+
+        <option value="Card">Credit / Debit Card</option>
+
+        <option value="Wallet">Wallet</option>
+
+    </select>
+
+    <br><br>
+
+    <h3>Simulated Payment</h3>
+
+    <p>
+        This is a demonstration payment system.
+        No real money will be transferred.
+    </p>
+
+    <label for="payment_result">
+        Select Payment Result:
+    </label>
+
+    <select name="payment_result" id="payment_result" required>
+
+        <option value="">-- Select Result --</option>
+
+        <option value="Success">Successful Payment</option>
+
+        <option value="Failed">Failed Payment</option>
+
+    </select>
+
+    <br><br>
+
+    <button type="submit">
+        Make Payment
+    </button>
+
+</form>
+
+<br>
+
+<a href="{{ url_for('cab.my_bookings') }}">
+    Back to My Bookings
+</a>
+
+{% endblock %}

@@ -1,0 +1,9 @@
+
+Flask
+Flask-SocketIO
+Flask-SQLAlchemy
+python-dotenv
+Werkzeug
+razorpay
+eventlet
+pytest

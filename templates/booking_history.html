@@ -1,0 +1,182 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>My Booking History</h2>
+
+{% if bookings %}
+
+    {% for booking in bookings %}
+
+    <div class="booking-card">
+
+        <h3>Booking ID: {{ booking.id }}</h3>
+
+        <p>
+            <strong>Driver Name:</strong>
+            {{ booking.driver_name or "Not assigned yet" }}
+        </p>
+
+        <p>
+            <strong>Driver Phone:</strong>
+            {{ booking.driver_phone or "Not available" }}
+        </p>
+
+        <p>
+            <strong>Vehicle Category:</strong>
+            {{ booking.category }}
+        </p>
+
+        <p>
+            <strong>Vehicle Number:</strong>
+            {{ booking.vehicle_number or "Not available" }}
+        </p>
+
+        <p>
+            <strong>Pickup Location:</strong>
+            {{ booking.pickup_location }}
+        </p>
+
+        <p>
+            <strong>Drop Location:</strong>
+            {{ booking.drop_location }}
+        </p>
+
+        <p>
+            <strong>Distance:</strong>
+            {{ booking.distance_km }} km
+        </p>
+
+        <p>
+            <strong>Fare:</strong>
+            ₹{{ booking.fare }}
+        </p>
+
+        <p>
+            <strong>Booking Status:</strong>
+            {{ booking.status }}
+        </p>
+
+        <p>
+            <strong>Payment Status:</strong>
+
+            {% if booking.payment_status == "Success" %}
+
+                <span style="color: green;">
+                    Payment Successful
+                </span>
+
+            {% elif booking.payment_status == "Failed" %}
+
+                <span style="color: red;">
+                    Payment Failed
+                </span>
+
+            {% else %}
+
+                <span style="color: orange;">
+                    {{ booking.payment_status }}
+                </span>
+
+            {% endif %}
+
+        </p>
+
+
+        <!-- PAYMENT OPTIONS -->
+
+        {% if booking.status != "Cancelled" %}
+
+            {% if booking.payment_status == "Pending"
+                  or booking.payment_status == "Failed" %}
+
+                <p>
+                    <a href="{{ url_for(
+                        'payment.pay_for_booking',
+                        booking_id=booking.id
+                    ) }}">
+                        Pay Now / Retry Payment
+                    </a>
+                </p>
+
+            {% elif booking.payment_status == "Success" %}
+
+                <p>
+                    <a href="{{ url_for(
+                        'payment.payment_receipt',
+                        booking_id=booking.id
+                    ) }}">
+                        View Payment Receipt
+                    </a>
+                </p>
+
+            {% endif %}
+
+        {% else %}
+
+            <p style="color: red;">
+                Payment unavailable for cancelled booking.
+            </p>
+
+        {% endif %}
+
+
+        <!-- TRACK RIDE -->
+
+        {% if booking.status == "Confirmed" %}
+
+            <p>
+                <a href="{{ url_for(
+                    'cab.track_booking',
+                    booking_id=booking.id
+                ) }}">
+                    Track Ride
+                </a>
+            </p>
+
+        {% endif %}
+
+
+        <!-- CANCEL BOOKING -->
+
+        {% if booking.status == "Pending"
+              and booking.payment_status == "Pending" %}
+
+            <form method="POST"
+                  action="{{ url_for(
+                      'cab.cancel_booking',
+                      booking_id=booking.id
+                  ) }}">
+
+                <button type="submit"
+                        onclick="return confirm('Are you sure you want to cancel this booking?')">
+
+                    Cancel Booking
+
+                </button>
+
+            </form>
+
+        {% endif %}
+
+        <hr>
+
+    </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>You have not made any bookings yet.</p>
+
+{% endif %}
+
+<p>
+    <a href="{{ url_for('auth.dashboard') }}">
+        Back to Dashboard
+    </a>
+</p>
+
+{% endblock %}
+
