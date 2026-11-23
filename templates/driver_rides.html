@@ -27,13 +27,24 @@
 
     <tr>
         <td>{{ booking["id"] }}</td>
+
         <td>{{ booking["passenger_name"] }}</td>
+
         <td>{{ booking["passenger_phone"] }}</td>
+
         <td>{{ booking["pickup_location"] }}</td>
+
         <td>{{ booking["drop_location"] }}</td>
-        <td>{{ "%.2f"|format(booking["distance_km"]) }}</td>
+
+        <td>
+            {{ "%.2f"|format(booking["distance_km"]) }}
+        </td>
+
         <td>₹{{ booking["fare"] }}</td>
-        <td>{{ booking["status"] }}</td>
+
+        <td>
+            {{ booking["status"] }}
+        </td>
 
         <td>
 
@@ -42,11 +53,15 @@
             <form method="POST"
                   action="{{ url_for('driver.update_ride', booking_id=booking['id']) }}">
 
-                <button type="submit" name="status" value="Confirmed">
+                <button type="submit"
+                        name="status"
+                        value="Confirmed">
                     Accept
                 </button>
 
-                <button type="submit" name="status" value="Cancelled">
+                <button type="submit"
+                        name="status"
+                        value="Cancelled">
                     Reject
                 </button>
 
@@ -57,11 +72,25 @@
             <form method="POST"
                   action="{{ url_for('driver.update_ride', booking_id=booking['id']) }}">
 
-                <button type="submit" name="status" value="Completed">
+                <button type="submit"
+                        name="status"
+                        value="Completed">
                     Complete Ride
                 </button>
 
             </form>
+
+            {% elif booking["status"] == "Completed" %}
+
+            <span style="color: green; font-weight: bold;">
+                Ride Completed
+            </span>
+
+            {% elif booking["status"] == "Cancelled" %}
+
+            <span style="color: red; font-weight: bold;">
+                Ride Cancelled
+            </span>
 
             {% else %}
 
@@ -84,7 +113,10 @@
 
 <br>
 
-<a href="{{ url_for('auth.dashboard') }}">Back to Dashboard</a>
+<a href="{{ url_for('auth.dashboard') }}">
+    Back to Dashboard
+</a>
 
 {% endblock %}
+
 

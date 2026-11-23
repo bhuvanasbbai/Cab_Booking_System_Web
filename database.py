@@ -1,4 +1,5 @@
 
+
 import sqlite3
 from flask import current_app, g
 
@@ -93,6 +94,8 @@ def init_db():
         latitude REAL,
 
         longitude REAL,
+
+        vehicle_number TEXT,
 
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
@@ -193,7 +196,8 @@ def init_db():
         {
             "driver_id": "INTEGER",
             "latitude": "REAL",
-            "longitude": "REAL"
+            "longitude": "REAL",
+            "vehicle_number": "TEXT"
         }
     )
 
@@ -328,5 +332,4 @@ def restore_database(source):
         backup_connection.backup(db)
 
     db.commit()
-
 

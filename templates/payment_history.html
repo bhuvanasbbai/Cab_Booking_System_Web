@@ -35,7 +35,7 @@
 
         <p>
             <strong>Amount:</strong>
-            ₹{{ payment.amount }}
+            &#8377;{{ payment.amount }}
         </p>
 
         <p>
@@ -57,19 +57,29 @@
             <strong>Payment Status:</strong>
 
             {% if payment.status == "Success" %}
+
                 <span style="color: green;">
                     {{ payment.status }}
                 </span>
 
             {% elif payment.status == "Failed" %}
+
                 <span style="color: red;">
                     {{ payment.status }}
                 </span>
 
+            {% elif payment.status == "Refunded" %}
+
+                <span style="color: blue;">
+                    {{ payment.status }}
+                </span>
+
             {% else %}
+
                 <span style="color: orange;">
                     {{ payment.status }}
                 </span>
+
             {% endif %}
 
         </p>

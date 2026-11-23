@@ -77,13 +77,22 @@ def update_ride(booking_id):
         flash("Invalid ride action.")
         return redirect(url_for("driver.driver_rides"))
 
+    # Only pending rides can be accepted or rejected.
     if status in ("Confirmed", "Cancelled") and booking["status"] != "Pending":
         flash("Only pending rides can be accepted or rejected.")
         return redirect(url_for("driver.driver_rides"))
 
-    if status == "Completed" and booking["status"] != "Confirmed":
-        flash("Only confirmed rides can be completed.")
-        return redirect(url_for("driver.driver_rides"))
+    # A ride can be completed only if it is confirmed
+    # and payment has been successful.
+    if status == "Completed":
+
+        if booking["status"] != "Confirmed":
+            flash("Only confirmed rides can be completed.")
+            return redirect(url_for("driver.driver_rides"))
+
+        if booking["payment_status"] != "Success":
+            flash("Payment must be successful before completing the ride.")
+            return redirect(url_for("driver.driver_rides"))
 
     try:
         update_booking_status(booking_id, status)

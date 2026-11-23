@@ -1,4 +1,5 @@
-﻿from database import get_db
+﻿
+from database import get_db
 
 
 def create_booking(
@@ -158,26 +159,49 @@ def update_booking_status(booking_id, status):
 
     db = get_db()
 
-    booking = db.execute(
-        "SELECT * FROM bookings WHERE id = ?",
-        (booking_id,)
-    ).fetchone()
+    try:
+        db.execute("BEGIN IMMEDIATE")
 
-    if booking is None:
-        raise ValueError("Booking not found.")
+        booking = db.execute(
+            "SELECT * FROM bookings WHERE id = ?",
+            (booking_id,)
+        ).fetchone()
 
-    if booking["status"] in ["Cancelled", "Completed"]:
-        raise ValueError("This booking can no longer be changed.")
+        if booking is None:
+            raise ValueError("Booking not found.")
 
-    db.execute(
-        "UPDATE bookings SET status = ? WHERE id = ?",
-        (status, booking_id)
-    )
+        if booking["status"] in ["Cancelled", "Completed"]:
+            raise ValueError(
+                "This booking can no longer be changed."
+            )
 
-    if status in ["Cancelled", "Completed"]:
+        # A ride can be completed only after successful payment.
+        if status == "Completed":
+
+            if booking["status"] != "Confirmed":
+                raise ValueError(
+                    "Only confirmed rides can be completed."
+                )
+
+            if booking["payment_status"] != "Success":
+                raise ValueError(
+                    "Payment must be successful before completing the ride."
+                )
+
         db.execute(
-            "UPDATE cabs SET available = 1 WHERE id = ?",
-            (booking["cab_id"],)
+            "UPDATE bookings SET status = ? WHERE id = ?",
+            (status, booking_id)
         )
 
-    db.commit()
+        if status in ["Cancelled", "Completed"]:
+            db.execute(
+                "UPDATE cabs SET available = 1 WHERE id = ?",
+                (booking["cab_id"],)
+            )
+
+        db.commit()
+
+    except Exception:
+        db.rollback()
+        raise
+
